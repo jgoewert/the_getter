@@ -1,6 +1,7 @@
 import os
 import sys
 import shutil
+import msvcrt
 
 def search_files(directory, substring):
     matches = []
@@ -33,8 +34,21 @@ if __name__ == "__main__":
         print("No files found matching the substring.")
     else:
         print("Found files:")
+        selected_files = []
         for path in results:
             print(path)
+            if download_flag:
+                print(f"Download '{os.path.basename(path)}'? (y/n): ", end='', flush=True)
+                while True:
+                    key = msvcrt.getch().decode('utf-8').lower()
+                    if key in ['y', 'n']:
+                        print(key)
+                        if key == 'y':
+                            selected_files.append(path)
+                        break
         if download_flag:
-            download_files(results, os.getcwd())
-            print(f"Downloaded {len(results)} files to {os.getcwd()}")
+            if selected_files:
+                download_files(selected_files, os.getcwd())
+                print(f"Downloaded {len(selected_files)} files to {os.getcwd()}")
+            else:
+                print("No files selected for download.")
